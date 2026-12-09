@@ -19,11 +19,13 @@
 namespace FluentValidation;
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 /// <summary>
 /// Factory for creating validators
 /// </summary>
 [Obsolete("IValidatorFactory and its implementors are deprecated and will be removed in a future release. Please use the Service Provider directly (or a DI container). For details see https://github.com/FluentValidation/FluentValidation/issues/1961")]
+[RequiresDynamicCode("This factory constructs validator types at runtime. Resolve validators directly from the service provider or DI container instead.")]
 public abstract class ValidatorFactoryBase : IValidatorFactory {
 	/// <summary>
 	/// Gets a validator for a type

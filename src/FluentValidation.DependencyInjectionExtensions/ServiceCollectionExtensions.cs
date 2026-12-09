@@ -22,9 +22,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 public static class ServiceCollectionExtensions	{
+	const string TrimmingMessage = "Assembly scanning uses reflection to discover validator types and the IValidator<T> interfaces they implement, which may be removed when trimming. Register validators explicitly instead, e.g. services.AddScoped<IValidator<T>, TValidator>().";
+
 	/// <summary>
 	/// Adds all validators in specified assemblies
 	/// </summary>
@@ -34,6 +37,7 @@ public static class ServiceCollectionExtensions	{
 	/// <param name="filter">Optional filter that allows certain types to be skipped from registration.</param>
 	/// <param name="includeInternalTypes">Include internal validators. The default is false.</param>
 	/// <returns></returns>
+	[RequiresUnreferencedCode(TrimmingMessage)]
 	public static IServiceCollection AddValidatorsFromAssemblies(this IServiceCollection services, IEnumerable<Assembly> assemblies, ServiceLifetime lifetime = ServiceLifetime.Scoped, Func<AssemblyScanner.AssemblyScanResult, bool> filter = null, bool includeInternalTypes = false) {
 		foreach (var assembly in assemblies)
 			services.AddValidatorsFromAssembly(assembly, lifetime, filter, includeInternalTypes);
@@ -50,6 +54,7 @@ public static class ServiceCollectionExtensions	{
 	/// <param name="filter">Optional filter that allows certain types to be skipped from registration.</param>
 	/// <param name="includeInternalTypes">Include internal validators. The default is false.</param>
 	/// <returns></returns>
+	[RequiresUnreferencedCode(TrimmingMessage)]
 	public static IServiceCollection AddValidatorsFromAssembly(this IServiceCollection services, Assembly assembly, ServiceLifetime lifetime = ServiceLifetime.Scoped, Func<AssemblyScanner.AssemblyScanResult, bool> filter = null, bool includeInternalTypes = false) {
 		AssemblyScanner
 			.FindValidatorsInAssembly(assembly, includeInternalTypes)
@@ -67,6 +72,7 @@ public static class ServiceCollectionExtensions	{
 	/// <param name="filter">Optional filter that allows certain types to be skipped from registration.</param>
 	/// <param name="includeInternalTypes">Include internal validators. The default is false.</param>
 	/// <returns></returns>
+	[RequiresUnreferencedCode(TrimmingMessage)]
 	public static IServiceCollection AddValidatorsFromAssemblyContaining(this IServiceCollection services, Type type, ServiceLifetime lifetime = ServiceLifetime.Scoped, Func<AssemblyScanner.AssemblyScanResult, bool> filter = null, bool includeInternalTypes = false)
 		=> services.AddValidatorsFromAssembly(type.Assembly, lifetime, filter, includeInternalTypes);
 
@@ -78,6 +84,7 @@ public static class ServiceCollectionExtensions	{
 	/// <param name="filter">Optional filter that allows certain types to be skipped from registration.</param>
 	/// <param name="includeInternalTypes">Include internal validators. The default is false.</param>
 	/// <returns></returns>
+	[RequiresUnreferencedCode(TrimmingMessage)]
 	public static IServiceCollection AddValidatorsFromAssemblyContaining<T>(this IServiceCollection services, ServiceLifetime lifetime = ServiceLifetime.Scoped, Func<AssemblyScanner.AssemblyScanResult, bool> filter = null, bool includeInternalTypes = false)
 		=> services.AddValidatorsFromAssembly(typeof(T).Assembly, lifetime, filter, includeInternalTypes);
 
@@ -89,6 +96,7 @@ public static class ServiceCollectionExtensions	{
 	/// <param name="lifetime">The lifetime of the validators. The default is scoped (per-request in web applications)</param>
 	/// <param name="filter">Optional filter that allows certain types to be skipped from registration.</param>
 	/// <returns></returns>
+	[RequiresUnreferencedCode(TrimmingMessage)]
 	private static IServiceCollection AddScanResult(this IServiceCollection services, AssemblyScanner.AssemblyScanResult scanResult, ServiceLifetime lifetime, Func<AssemblyScanner.AssemblyScanResult, bool> filter) {
 		bool shouldRegister = filter?.Invoke(scanResult) ?? true;
 		if (shouldRegister) {

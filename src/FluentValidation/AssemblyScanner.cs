@@ -23,12 +23,14 @@ namespace FluentValidation;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 
 /// <summary>
 /// Class that can be used to find all the validators from a collection of types.
 /// </summary>
+[RequiresUnreferencedCode("Assembly scanning uses reflection to discover validator types and the IValidator<T> interfaces they implement, which may be removed when trimming. Register validators explicitly instead.")]
 public class AssemblyScanner : IEnumerable<AssemblyScanner.AssemblyScanResult> {
 	readonly IEnumerable<Type> _types;
 
